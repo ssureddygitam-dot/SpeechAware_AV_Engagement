@@ -1,0 +1,17 @@
+# Runs on Google Colab (Python 3, CUDA). Colab already provides torch, torchvision, numpy, pandas,
+# scipy, matplotlib, scikit-learn and tqdm; Stage 0 installs the rest.
+# For a paper, freeze the exact versions after Stage 0:  pip freeze > requirements-lock.txt
+torch
+torchvision
+transformers
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+tqdm
+opencv-python-headless
+soundfile
+kagglehub
+google-api-python-client
+ipython

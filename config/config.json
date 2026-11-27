@@ -1,0 +1,91 @@
+{
+  "project": "Speech-aware gated audio-visual fusion for real-time engagement recognition and adaptive difficulty",
+  "note": "Mirrors the constants hard-coded in src/stage_00_setup.py and later stages. The code does not read this file; change values in the stage files.",
+  "paths": {
+    "drive_root": "/content/drive/MyDrive",
+    "project_root": "/content/drive/MyDrive/Obj3_SpeechAware_AV",
+    "gold_videos": "{project_root}/data/GOLD",
+    "cache_gold": "{project_root}/cache/gold",
+    "cache_multipeng": "{project_root}/cache/mpeng",
+    "checkpoints": "{project_root}/ckpt",
+    "results": "{project_root}/results",
+    "figures": "{project_root}/figures",
+    "paper_figures": "{project_root}/figures_paper",
+    "stage_markers": "{project_root}/state",
+    "tmp": "/content/tmp"
+  },
+  "data": {
+    "gold": {
+      "participants": 37,
+      "videos": 75,
+      "labels": {"E": "engaged", "D": "disengaged", "PE": "partially engaged (excluded)"},
+      "filename_pattern": "St<child>_<E|D|PE>.mp4",
+      "source": "Public release by the dataset authors (Google Drive folder id in src/stage_01_gold_download.py)"
+    },
+    "multipeng": {
+      "kaggle_handle": "ammarrashed23/multimodal-player-engagement",
+      "players": 39,
+      "sessions": 900,
+      "windows_per_session": 4,
+      "labels": "engagement and stress 0-4 -> Boredom / Flow / Anxiety (thresholds chosen for balance, Stage 7)"
+    }
+  },
+  "windowing": {
+    "audio_sample_rate_hz": 16000,
+    "window_s": 3.0,
+    "hop_s": 1.5,
+    "face_frames_per_window": 8,
+    "face_size_px": 112,
+    "face_detector": "OpenCV Haar cascade, median box, 1.3x margin, re-detected every 4th window when streaming"
+  },
+  "dimensions": {"face_embedding": 256, "wavlm_token": 768, "speech_activity": 4, "motion": 4, "fusion_d": 128, "videomae": 768},
+  "evaluation": {
+    "seeds": [42, 52, 62],
+    "gold_folds": 5,
+    "gold_split": "leave-children-out, children shuffled with seed 7",
+    "multipeng_folds": 7,
+    "multipeng_split": "StratifiedGroupKFold by player, seed 7",
+    "validation": "GroupShuffleSplit, 20% of training participants",
+    "cross_fitting_inner_folds": 4
+  },
+  "face_encoder": {
+    "name": "tri-colour composite transformer",
+    "colour_spaces": ["RGB", "HSV", "LUV"],
+    "stem": "ResNet-18 ImageNet conv1-layer2 per stream",
+    "transformer_layers": 2, "heads": 4, "d_model": 128,
+    "local_branches": ["eyes", "mouth"],
+    "optimizer": "AdamW", "lr": 3e-4, "weight_decay": 1e-2, "schedule": "cosine", "batch_size": 64,
+    "epochs_gold": 12, "epochs_multipeng": 5, "label_smoothing": 0.1,
+    "augmentation": ["horizontal flip", "brightness", "shift"]
+  },
+  "video_stream": {"model": "MCG-NJU/videomae-base-finetuned-kinetics", "frozen": true, "frames": "8 repeated to 16", "size_px": 224, "pooling": "mean of last hidden state"},
+  "audio_encoder": {"model": "microsoft/wavlm-base-plus", "frozen": true, "layers": "mean of last 4 hidden layers", "tokens": 8, "use_wavlm_rag": false},
+  "fusion_gold": {
+    "model": "SAAV6",
+    "video_mixing": "r = sigmoid(Linear(256->128)); z_v = r*face + (1-r)*videomae",
+    "voice": "1 transformer layer, 4 heads, FFN 256, learned position embedding",
+    "gate": "g = sigmoid(MLP([z_v, z_a, s]) + Linear(s))",
+    "output": "z = LayerNorm(z_v + g*z_a + act(s)) -> Linear(128->2)",
+    "dropout": 0.3, "voice_modality_dropout": 0.15, "auxiliary_loss_weight": 0.3
+  },
+  "fusion_multipeng": {"model": "SAAV5", "gate_bias_init": -3.0, "modality_dropout": 0.2, "fallback": "nested: context-only vs gated, chosen on validation F1"},
+  "fusion_training": {
+    "optimizer": "AdamW", "lr": 1e-3, "weight_decay": 5e-2, "schedule": "cosine", "batch_size": 64,
+    "max_epochs": 60, "early_stopping_patience": 12, "monitor": "validation macro-F1",
+    "loss": "class-weighted cross-entropy", "label_smoothing": 0.05
+  },
+  "baselines": {
+    "r50lstm": {"backbone": "torchvision ResNet-50 IMAGENET1K_V2", "head": "BiLSTM 2x64"},
+    "vittf": {"backbone": "google/vit-base-patch16-224-in21k", "head": "1-layer transformer, d 128, 4 heads"},
+    "videomae": {"backbone": "MCG-NJU/videomae-base-finetuned-kinetics", "head": "MLP"},
+    "w2v": {"backbone": "facebook/wav2vec2-base", "head": "BiLSTM 2x64"},
+    "hubert": {"backbone": "facebook/hubert-base-ls960", "head": "BiLSTM 2x64"},
+    "avcat": {"backbone": "VideoMAE-B + HuBERT-B", "head": "MLP on 1536-D"}
+  },
+  "realtime": {"decision_every_s": 1.5, "budget_ms": 1500, "face_redetect_every_n_windows": 4, "ensemble_seeds": 3},
+  "controller": {"levels": 5, "start_level": 3, "ema_alpha": 0.6, "engaged_threshold": 0.55, "disengaged_threshold": 0.45,
+                 "accuracy_threshold": 0.7, "cooldown_steps": 2,
+                 "policy": {"engaged": "Flow -> keep level", "disengaged_and_accurate": "Boredom -> harder", "disengaged_and_struggling": "Anxiety -> easier"}},
+  "statistics": {"paired_auc": "DeLong", "paired_decisions": "exact McNemar", "multiple_comparisons": "Holm over 15 GOLD tests",
+                 "bootstrap_resamples": 2000, "bootstrap_seed": 0}
+}

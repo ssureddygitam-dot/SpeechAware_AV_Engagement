@@ -1,0 +1,21 @@
+# data, caches and model outputs live on Google Drive, never in the repository
+data/
+cache/
+ckpt/
+results/*/
+figures/
+figures_paper/
+state/
+*.mp4
+*.wav
+*.npz
+*.npy
+*.pt
+*.pth
+# notebooks with outputs may contain children's faces
+*-checkpoint.ipynb
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.env
+kaggle.json

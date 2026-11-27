@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Speech-Aware Gated Audio-Visual Fusion for Real-Time Engagement Recognition and Adaptive Difficulty in Children's Learning Activities"
+type: software
+authors:
+  - family-names: "<Surname>"
+    given-names: "<Given name>"
+    affiliation: "<Affiliation>"
+version: "1.0.0"
+date-released: "<YYYY-MM-DD>"
+repository-code: "<repository URL>"
+preferred-citation:
+  type: article
+  title: "Speech-Aware Gated Audio-Visual Fusion for Real-Time Engagement Recognition and Adaptive Difficulty in Children's Learning Activities"
+  authors:
+    - family-names: "<Surname>"
+      given-names: "<Given name>"
+  journal: "<Journal>"
+  year: "<Year>"

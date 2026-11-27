@@ -1,0 +1,102 @@
+[
+  {
+    "stage": "0",
+    "title": "Setup",
+    "file": "src/stage_00_setup.py"
+  },
+  {
+    "stage": "1",
+    "title": "GOLD dataset -> Drive (one time)",
+    "file": "src/stage_01_gold_download.py"
+  },
+  {
+    "stage": "2",
+    "title": "Audio encoder (WavLM; WavLM-RAG weights when available) + preprocessing tools",
+    "file": "src/stage_02_audio_encoder_preprocessing.py"
+  },
+  {
+    "stage": "3",
+    "title": "GOLD windows: face frames + 16 kHz voice + speech activity + WavLM tokens",
+    "file": "src/stage_03_gold_windows.py"
+  },
+  {
+    "stage": "4",
+    "title": "Tri-colour composite transformer (face encoder)",
+    "file": "src/stage_04_face_encoder_tricolour.py"
+  },
+  {
+    "stage": "5",
+    "title": "Speech-aware audio-visual fusion model",
+    "file": "src/stage_05_fusion_model.py"
+  },
+  {
+    "stage": "6",
+    "title": "GOLD experiments: children held out, 5 folds x 3 seeds",
+    "file": "src/stage_06_gold_baseline_experiments.py"
+  },
+  {
+    "stage": "6B",
+    "title": "GOLD improved: child-wise calibration + facial-motion activity",
+    "file": "src/stage_06b_gold_calibration_motion.py"
+  },
+  {
+    "stage": "6C",
+    "title": "GOLD: proposed v2 with motion, no calibration",
+    "file": "src/stage_06c_gold_v2_motion.py"
+  },
+  {
+    "stage": "6D",
+    "title": "GOLD: cross-fitted face evidence + motion + gated voice (generic WavLM)",
+    "file": "src/stage_06d_gold_crossfit_gated_voice.py"
+  },
+  {
+    "stage": "6E",
+    "title": "GOLD: WavLM-RAG voice encoder inside the speech-aware model",
+    "file": "src/stage_06e_gold_wavlm_rag_voice.py"
+  },
+  {
+    "stage": "6F",
+    "title": "GOLD: published engagement-recognition architectures (same children, folds and seeds)",
+    "file": "src/stage_06f_gold_published_baselines.py"
+  },
+  {
+    "stage": "6G",
+    "title": "GOLD final: speech-aware model with tri-colour face evidence + VideoMAE video stream + gated voice",
+    "file": "src/stage_06g_gold_final_videomae.py"
+  },
+  {
+    "stage": "7",
+    "title": "MultiPENG -> features on Drive (one time, resumable per session)",
+    "file": "src/stage_07_multipeng_features.py"
+  },
+  {
+    "stage": "8",
+    "title": "MultiPENG: encoder transfer from GOLD + direction-aware heads, players held out",
+    "file": "src/stage_08_multipeng_transfer.py"
+  },
+  {
+    "stage": "9",
+    "title": "MultiPENG results and adaptation policy",
+    "file": "src/stage_09_multipeng_results.py"
+  },
+  {
+    "stage": "9B",
+    "title": "MultiPENG: context-aware (difficulty + skill) + frozen GOLD face encoder + motion + gated voice",
+    "file": "src/stage_09b_multipeng_context_aware.py"
+  },
+  {
+    "stage": "9C",
+    "title": "MultiPENG final: context-anchored reliability gates on every modality + nested fallback",
+    "file": "src/stage_09c_multipeng_final.py"
+  },
+  {
+    "stage": "10",
+    "title": "Final summary",
+    "file": "src/stage_10_final_summary.py"
+  },
+  {
+    "stage": "11",
+    "title": "Real-time engagement module + closed-loop learning activity (GOLD streaming replay, unseen children)",
+    "file": "src/stage_11_realtime_closed_loop.py"
+  }
+]
